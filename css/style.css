@@ -1,0 +1,246 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap');
+
+:root {
+    --primary-color: #8b0000; /* 深血紅 */
+    --gold-color: #d4af37;    /* 金色 */
+    --paper-bg: #f4e4bc;      /* 羊皮紙色 */
+    --ink-black: #1a1a1a;     /* 水墨黑 */
+}
+
+body {
+    background-color: #2c2c2c;
+    font-family: 'Noto Serif TC', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.scroll-container {
+    background-color: var(--paper-bg);
+    background-image: url('https://www.transparenttextures.com/patterns/papyrus.png');
+    border: 10px double var(--primary-color);
+    box-shadow: 0 0 30px rgba(0,0,0,0.5), inset 0 0 100px rgba(139, 0, 0, 0.1);
+    padding: 30px;
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+    border-radius: 5px;
+}
+
+/* 裝飾性邊角 */
+.scroll-container::before, .scroll-container::after {
+    content: "⚔️";
+    position: absolute;
+    font-size: 24px;
+    color: var(--primary-color);
+    pointer-events: none;
+}
+.scroll-container::before { top: 10px; left: 10px; }
+.scroll-container::after { bottom: 10px; right: 10px; }
+
+h1 {
+    text-align: center;
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 10px;
+    margin-top: 10px;
+    font-size: 28px;
+    letter-spacing: 5px;
+}
+
+/* Tabs Styling */
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 10px;
+}
+
+.tab-btn {
+    background: transparent;
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 10px 20px;
+    font-size: 18px;
+    font-family: 'Noto Serif TC', serif;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.tab-btn:hover {
+    background-color: rgba(139, 0, 0, 0.1);
+}
+
+.tab-btn.active {
+    background-color: var(--primary-color);
+    color: var(--gold-color);
+}
+
+.tab-content {
+    display: none;
+    animation: fadeIn 0.4s;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Input Forms */
+.input-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ink-black);
+    font-weight: bold;
+    font-size: 16px;
+}
+
+input, .custom-select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #999;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    font-size: 16px;
+    box-sizing: border-box;
+    font-family: 'Noto Serif TC', serif;
+}
+
+input:focus, .custom-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: #fff;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary-color);
+    color: var(--gold-color);
+    border: 2px solid var(--gold-color);
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 5px;
+    margin-top: 10px;
+}
+
+.action-btn:hover {
+    background-color: #a00000;
+    transform: scale(1.02);
+}
+
+/* Siege Calculator Specifics */
+.result-box {
+    margin-top: 20px;
+    padding: 15px;
+    border: 2px dashed var(--primary-color);
+    background: rgba(139, 0, 0, 0.05);
+    display: none;
+}
+
+.result-item {
+    margin-bottom: 10px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.highlight {
+    color: var(--primary-color);
+    font-weight: 900;
+    font-size: 20px;
+    text-decoration: underline;
+}
+
+/* Gacha History Specifics */
+.gacha-stats {
+    text-align: center;
+    margin: 15px 0;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--ink-black);
+}
+
+.table-container {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #999;
+    background: rgba(255,255,255,0.5);
+    margin-bottom: 15px;
+}
+
+.gacha-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.gacha-table th, .gacha-table td {
+    border-bottom: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+.gacha-table th {
+    background-color: rgba(139, 0, 0, 0.1);
+    color: var(--primary-color);
+    position: sticky;
+    top: 0;
+}
+
+.rarity-金將 { color: #d87a00; font-weight: bold; }
+.rarity-紫將 { color: #800080; font-weight: bold; }
+.rarity-藍將 { color: #0000FF; }
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+.delete-btn:hover {
+    text-decoration: underline;
+}
+
+.clear-btn {
+    width: 100%;
+    padding: 8px;
+    background-color: transparent;
+    color: #666;
+    border: 1px solid #666;
+    font-family: 'Noto Serif TC', serif;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.clear-btn:hover {
+    background-color: #ffdddd;
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #666;
+}
