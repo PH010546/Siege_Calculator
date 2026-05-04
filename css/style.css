@@ -55,6 +55,7 @@ h1 {
 .tabs {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 20px;
     border-bottom: 2px solid var(--primary-color);

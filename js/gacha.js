@@ -20,7 +20,7 @@ function handleRarityChange() {
     const coreGroup = document.getElementById('coreCheckboxGroup');
     const coreCheckbox = document.getElementById('isCore');
 
-    if (rarity === '紫將') {
+    if (rarity === '紫將' || rarity === '藍將') {
         nameGroup.style.display = 'none';
         nameInput.required = false;
         coreGroup.style.display = 'none';
@@ -41,6 +41,7 @@ function renderGachaTable() {
     let totalCount = history.length;
     let ssrCount = 0;
     let srCount = 0;
+    let rCount = 0;
 
     let pullsSinceSSR = 0;
     let nonCoreSSRCount = 0;
@@ -60,6 +61,8 @@ function renderGachaTable() {
             }
         } else if (record.rarity === '紫將') {
             srCount++;
+        } else if (record.rarity === '藍將') {
+            rCount++;
         }
     });
 
@@ -70,8 +73,8 @@ function renderGachaTable() {
         const tr = document.createElement('tr');
         
         let displayName = record.name;
-        if (record.rarity === '紫將' && !displayName) {
-            displayName = '（未具名紫將）';
+        if ((record.rarity === '紫將' || record.rarity === '藍將') && !displayName) {
+            displayName = record.rarity;
         }
 
         let typeDisplay = '-';
@@ -93,6 +96,7 @@ function renderGachaTable() {
     document.getElementById('total-count').innerText = totalCount;
     document.getElementById('ssr-count').innerText = ssrCount;
     document.getElementById('sr-count').innerText = srCount;
+    document.getElementById('r-count').innerText = rCount;
 
     // 計算保底倒數
     // 30抽保底1金 -> 距離保底 = 30 - 已經抽的次數 (如果 > 30, 代表超過保底, 防呆設最小為0)

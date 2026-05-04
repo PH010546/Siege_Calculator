@@ -12,6 +12,7 @@
     <div class="tabs">
         <button class="tab-btn active" onclick="openTab(event, 'siege-tab')">攻城計策</button>
         <button class="tab-btn" onclick="openTab(event, 'gacha-tab')">抽卡紀錄</button>
+        <button class="tab-btn" onclick="openTab(event, 'gold-tab')">金銖計算器</button>
     </div>
 
     <!-- 攻城工具 Tab -->
@@ -86,6 +87,7 @@
                 <select id="rarity" class="custom-select" required>
                     <option value="金將">金將 (SSR)</option>
                     <option value="紫將">紫將 (SR)</option>
+                    <option value="藍將">藍將 (R)</option>
                 </select>
             </div>
 
@@ -112,7 +114,8 @@
             <div>
                 <span>總計：<b id="total-count">0</b> 抽</span> | 
                 <span>金將：<b id="ssr-count" style="color: #d87a00;">0</b></span> | 
-                <span>紫將：<b id="sr-count" style="color: #800080;">0</b></span>
+                <span>紫將：<b id="sr-count" style="color: #800080;">0</b></span> | 
+                <span>藍將：<b id="r-count" style="color: #0000FF;">0</b></span>
             </div>
             
             <div style="margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.7); border-radius: 5px; border: 2px dashed var(--primary-color); text-align: left;">
@@ -144,11 +147,47 @@
         
         <button class="clear-btn" onclick="clearGachaHistory()">清空所有紀錄</button>
     </div>
+
+    <!-- 金銖計算器 Tab -->
+    <div id="gold-tab" class="tab-content">
+        <h1>金銖計算器</h1>
+
+        <div id="savedGoldResult" class="result-item" style="display: none; background: rgba(0,0,0,0.05); margin-bottom: 20px; font-size: 16px;">
+            <!-- 顯示上次儲存的結果 -->
+        </div>
+
+        <div class="input-group">
+            <label>現有金銖</label>
+            <input type="number" id="currentGold" placeholder="例如：1000" min="0">
+        </div>
+
+        <div class="input-group">
+            <label>現有玉璧 (1 玉璧 = 1 金銖)</label>
+            <input type="number" id="currentJade" placeholder="例如：500" min="0">
+        </div>
+
+        <div class="input-group">
+            <label>活動獎勵 (可自行新增)</label>
+            <div id="eventList">
+                <!-- 動態新增的活動 -->
+            </div>
+            <button class="action-btn" style="background-color: var(--secondary-color, #708090); margin-top: 10px;" onclick="addEventInput()">+ 新增活動</button>
+        </div>
+
+        <button class="action-btn" onclick="calculateGold()">開始計算</button>
+
+        <div id="goldResultBox" class="result-box" style="display: none;">
+            <div class="result-item">
+                總計金銖：<span id="totalGoldDisplay" class="highlight" style="font-size: 32px;">0</span>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="js/app.js"></script>
 <script src="js/siege.js"></script>
 <script src="js/gacha.js"></script>
+<script src="js/gold.js"></script>
 
 </body>
 </html>
