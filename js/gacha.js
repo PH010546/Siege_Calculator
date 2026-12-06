@@ -1,5 +1,6 @@
 // Local Storage Key
 const GACHA_STORAGE_KEY = 'sango_gacha_history';
+const CORE_HEROES_STORAGE_KEY = 'sango_core_heroes';
 
 // 取得所有紀錄
 function getGachaHistory() {
@@ -10,6 +11,89 @@ function getGachaHistory() {
 // 儲存紀錄
 function saveGachaHistory(history) {
     localStorage.setItem(GACHA_STORAGE_KEY, JSON.stringify(history));
+}
+
+// 取得核心武將名單
+function getCoreHeroes() {
+    const list = localStorage.getItem(CORE_HEROES_STORAGE_KEY);
+    return list ? JSON.parse(list) : [];
+}
+
+// 儲存核心武將名單
+function saveCoreHeroes(list) {
+    localStorage.setItem(CORE_HEROES_STORAGE_KEY, JSON.stringify(list));
+}
+
+// 加入核心武將 (已存在則略過)
+function addCoreHero(name) {
+    if (!name) return;
+    const list = getCoreHeroes();
+    if (!list.includes(name)) {
+        list.push(name);
+        saveCoreHeroes(list);
+    }
+}
+
+// 首次使用名單時，從既有抽卡紀錄中帶入已標記為核心的武將
+function initCoreHeroes() {
+    if (localStorage.getItem(CORE_HEROES_STORAGE_KEY) !== null) return;
+    const names = [];
+    getGachaHistory().forEach((record) => {
+        if (record.rarity === '金將' && record.isCore && record.name && !names.includes(record.name)) {
+            names.push(record.name);
+        }
+    });
+    saveCoreHeroes(names);
+}
+
+// 從名單移除核心武將
+window.removeCoreHero = function(name) {
+    if (confirm(`確定要將「${name}」從核心武將名單移除嗎？`)) {
+        saveCoreHeroes(getCoreHeroes().filter((n) => n !== name));
+        renderCoreHeroes();
+    }
+};
+
+// 渲染核心武將名單與輸入建議
+function renderCoreHeroes() {
+    const list = getCoreHeroes();
+    const container = document.getElementById('coreHeroList');
+    const datalist = document.getElementById('coreHeroOptions');
+    container.innerHTML = '';
+    datalist.innerHTML = '';
+
+    if (list.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'core-hero-empty';
+        empty.textContent = '尚無核心武將';
+        container.appendChild(empty);
+    }
+
+    list.forEach((name) => {
+        const chip = document.createElement('span');
+        chip.className = 'core-hero-chip';
+        chip.appendChild(document.createTextNode(name));
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.title = '移除';
+        removeBtn.textContent = '✕';
+        removeBtn.addEventListener('click', () => window.removeCoreHero(name));
+        chip.appendChild(removeBtn);
+        container.appendChild(chip);
+
+        const option = document.createElement('option');
+        option.value = name;
+        datalist.appendChild(option);
+    });
+}
+
+// 輸入武將名稱時，若在核心名單內則自動勾選核心
+function handleHeroNameInput() {
+    const name = document.getElementById('heroName').value.trim();
+    if (name && getCoreHeroes().includes(name)) {
+        document.getElementById('isCore').checked = true;
+    }
 }
 
 // 處理稀有度變更時的 UI 顯示
@@ -98,14 +182,33 @@ function renderGachaTable() {
     document.getElementById('sr-count').innerText = srCount;
     document.getElementById('r-count').innerText = rCount;
 
+    // 計算各稀有度獲取率
+    const formatRate = (count) => totalCount > 0 ? (count / totalCount * 100).toFixed(2) + '%' : '0.00%';
+    document.getElementById('ssr-rate').innerText = formatRate(ssrCount);
+    document.getElementById('sr-rate').innerText = formatRate(srCount);
+    document.getElementById('r-rate').innerText = formatRate(rCount);
+
     // 計算保底倒數
     // 30抽保底1金 -> 距離保底 = 30 - 已經抽的次數 (如果 > 30, 代表超過保底, 防呆設最小為0)
     let pitySSR = Math.max(0, 30 - pullsSinceSSR);
     // 5次非核心下次必核心 -> 距離保底 = 5 - 連續非核心次數
     let pityCore = Math.max(0, 5 - nonCoreSSRCount);
 
-    document.getElementById('pity-ssr').innerText = pitySSR;
-    document.getElementById('pity-core').innerText = pityCore;
+    // 剩 1 抽代表本次抽卡即觸發金將保底
+    const ssrLine = document.getElementById('pity-ssr-line');
+    if (pitySSR <= 1) {
+        ssrLine.innerHTML = '🎯 <span class="pity-guaranteed">本次必出金</span>';
+    } else {
+        ssrLine.innerHTML = `🎯 距離下次必出 <b>金將</b>：還需 <span id="pity-ssr" class="highlight" style="font-size: 22px;">${pitySSR}</span> 抽`;
+    }
+
+    // 已連續 5 次非核心，本次出的金將必為核心
+    const coreLine = document.getElementById('pity-core-line');
+    if (pityCore === 0) {
+        coreLine.innerHTML = '✨ <span class="pity-guaranteed" style="color: red;">本次必出核心</span>';
+    } else {
+        coreLine.innerHTML = `✨ 距離必出 <b>核心金將</b>：再出 <span id="pity-core" style="color: red; font-weight: 900; font-size: 22px; text-decoration: underline;">${pityCore}</span> 次非核心`;
+    }
 }
 
 // 新增紀錄
@@ -132,6 +235,12 @@ document.getElementById('gacha-form').addEventListener('submit', function(e) {
     const history = getGachaHistory();
     history.push(newRecord);
     saveGachaHistory(history);
+
+    // 勾選核心的金將自動加入核心武將名單
+    if (newRecord.isCore) {
+        addCoreHero(name);
+        renderCoreHeroes();
+    }
 
     renderGachaTable();
 
@@ -164,6 +273,9 @@ window.clearGachaHistory = function() {
 // 頁面載入時初始化表格與 UI
 document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('rarity').addEventListener('change', handleRarityChange);
+    document.getElementById('heroName').addEventListener('input', handleHeroNameInput);
     handleRarityChange(); // 初始化 UI 狀態
+    initCoreHeroes();
+    renderCoreHeroes();
     renderGachaTable();
 });

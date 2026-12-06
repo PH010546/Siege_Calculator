@@ -93,7 +93,8 @@
 
             <div class="input-group" id="heroNameGroup">
                 <label>武將名稱</label>
-                <input type="text" id="heroName" placeholder="例如：關羽">
+                <input type="text" id="heroName" placeholder="例如：關羽" list="coreHeroOptions" autocomplete="off">
+                <datalist id="coreHeroOptions"></datalist>
             </div>
 
             <div class="input-group" id="coreCheckboxGroup">
@@ -117,12 +118,19 @@
                 <span>紫將：<b id="sr-count" style="color: #800080;">0</b></span> | 
                 <span>藍將：<b id="r-count" style="color: #0000FF;">0</b></span>
             </div>
+
+            <div class="rate-stats">
+                <span>獲取率</span>
+                <span>金將 <b id="ssr-rate" style="color: #d87a00;">0.00%</b></span>
+                <span>紫將 <b id="sr-rate" style="color: #800080;">0.00%</b></span>
+                <span>藍將 <b id="r-rate" style="color: #0000FF;">0.00%</b></span>
+            </div>
             
             <div style="margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.7); border-radius: 5px; border: 2px dashed var(--primary-color); text-align: left;">
-                <div style="margin-bottom: 8px; font-size: 16px;">
+                <div id="pity-ssr-line" style="margin-bottom: 8px; font-size: 16px;">
                     🎯 距離下次必出 <b>金將</b>：還需 <span id="pity-ssr" class="highlight" style="font-size: 22px;">30</span> 抽
                 </div>
-                <div style="font-size: 16px;">
+                <div id="pity-core-line" style="font-size: 16px;">
                     ✨ 距離必出 <b>核心金將</b>：再出 <span id="pity-core" style="color: red; font-weight: 900; font-size: 22px; text-decoration: underline;">5</span> 次非核心
                 </div>
             </div>
@@ -146,6 +154,12 @@
         </div>
         
         <button class="clear-btn" onclick="clearGachaHistory()">清空所有紀錄</button>
+
+        <div class="core-hero-section">
+            <h3>🌟 核心武將名單</h3>
+            <p class="core-hero-hint">勾選「核心」紀錄金將時會自動加入名單；之後輸入名單內的武將會自動勾選核心。</p>
+            <div id="coreHeroList" class="core-hero-list"></div>
+        </div>
     </div>
 
     <!-- 金銖計算器 Tab -->
