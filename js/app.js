@@ -1,27 +1,42 @@
+const ACTIVE_TAB_STORAGE_KEY = 'sango_active_tab';
+
 // 處理 Tab 切換邏輯
 function openTab(evt, tabName) {
-    // 隱藏所有的 tab 內容
-    const tabContents = document.getElementsByClassName("tab-content");
-    for (let i = 0; i < tabContents.length; i++) {
-        tabContents[i].style.display = "none";
-        tabContents[i].classList.remove("active");
-    }
-
-    // 移除所有按鈕的 active 狀態
-    const tabBtns = document.getElementsByClassName("tab-btn");
-    for (let i = 0; i < tabBtns.length; i++) {
-        tabBtns[i].classList.remove("active");
-    }
-
-    // 顯示目前的 tab 並加上 active 狀態
     const currentTab = document.getElementById(tabName);
-    currentTab.style.display = "block";
-    currentTab.classList.add("active");
-    evt.currentTarget.classList.add("active");
+    if (!currentTab) return;
+
+    // 隱藏所有的 tab 內容
+    document.querySelectorAll('.tab-content').forEach((tab) => {
+        tab.classList.remove('active');
+    });
+
+    // 更新底部分頁列的 active 狀態
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+
+    // 顯示目前的 tab
+    currentTab.classList.add('active');
+    window.scrollTo(0, 0);
+    localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabName);
 }
 
-// 初始化：設定預設的今天日期給抽卡紀錄
+// 取得本地時區的今天日期 (YYYY-MM-DD)
+function getLocalDateString() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('gachaDate').value = today;
+    // 設定預設的今天日期給抽卡紀錄
+    document.getElementById('gachaDate').value = getLocalDateString();
+
+    // 回到上次開啟的分頁
+    const lastTab = localStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
+    if (lastTab) {
+        openTab(null, lastTab);
+    }
 });

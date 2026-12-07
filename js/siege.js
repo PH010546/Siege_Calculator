@@ -95,5 +95,7 @@ function calculateSiege() {
         tipBox.style.display = 'none';
     }
     
-    document.getElementById('result').style.display = 'block';
+    const resultBox = document.getElementById('result');
+    resultBox.style.display = 'block';
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
 }

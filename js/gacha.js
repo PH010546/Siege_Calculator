@@ -96,9 +96,22 @@ function handleHeroNameInput() {
     }
 }
 
+// 取得目前選擇的稀有度
+function getSelectedRarity() {
+    const checked = document.querySelector('input[name="rarity"]:checked');
+    return checked ? checked.value : '金將';
+}
+
+// 跳脫 HTML，避免武將名稱中的特殊字元破壞版面
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
 // 處理稀有度變更時的 UI 顯示
 function handleRarityChange() {
-    const rarity = document.getElementById('rarity').value;
+    const rarity = getSelectedRarity();
     const nameGroup = document.getElementById('heroNameGroup');
     const nameInput = document.getElementById('heroName');
     const coreGroup = document.getElementById('coreCheckboxGroup');
@@ -110,17 +123,20 @@ function handleRarityChange() {
         coreGroup.style.display = 'none';
         coreCheckbox.checked = false;
     } else {
-        nameGroup.style.display = 'block';
+        nameGroup.style.display = '';
         nameInput.required = true;
-        coreGroup.style.display = 'block';
+        coreGroup.style.display = '';
+        handleHeroNameInput();
     }
 }
 
-// 渲染表格與計算保底
+const TRASH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg>';
+
+// 渲染紀錄列表與計算保底
 function renderGachaTable() {
     const history = getGachaHistory();
-    const tbody = document.getElementById('gacha-list');
-    tbody.innerHTML = '';
+    const list = document.getElementById('gacha-list');
+    list.innerHTML = '';
 
     let totalCount = history.length;
     let ssrCount = 0;
@@ -150,31 +166,37 @@ function renderGachaTable() {
         }
     });
 
-    // 倒序顯示在表格上 (最新的在最上面)
-    const sortedHistory = [...history].reverse();
+    // 倒序顯示 (最新的在最上面)
+    if (history.length === 0) {
+        list.innerHTML = '<li class="record-empty">尚無抽卡紀錄，從上方新增第一筆吧！</li>';
+    }
 
-    sortedHistory.forEach((record, index) => {
-        const tr = document.createElement('tr');
-        
-        let displayName = record.name;
-        if ((record.rarity === '紫將' || record.rarity === '藍將') && !displayName) {
-            displayName = record.rarity;
-        }
+    for (let i = history.length - 1; i >= 0; i--) {
+        const record = history[i];
+        const li = document.createElement('li');
+        li.className = 'record';
 
-        let typeDisplay = '-';
+        const displayName = record.name || record.rarity;
+        const badgeText = record.rarity.charAt(0);
+
+        let tag = '';
         if (record.rarity === '金將') {
-            typeDisplay = record.isCore ? '<span style="color: red; font-weight: bold;">核心</span>' : '非核心';
+            tag = record.isCore
+                ? '<span class="tag tag-core">核心</span>'
+                : '<span class="tag tag-normal">非核心</span>';
         }
 
-        tr.innerHTML = `
-            <td>${record.date}</td>
-            <td class="rarity-${record.rarity}">${displayName}</td>
-            <td class="rarity-${record.rarity}">${record.rarity}</td>
-            <td>${typeDisplay}</td>
-            <td><button class="delete-btn" onclick="deleteRecord(${history.length - 1 - index})">刪除</button></td>
+        li.innerHTML = `
+            <span class="record-badge rarity-${record.rarity}">${badgeText}</span>
+            <span class="record-main">
+                <span class="record-name rarity-${record.rarity}">${escapeHtml(displayName)}</span>
+                <span class="record-sub">第 ${i + 1} 抽 · ${escapeHtml(record.date || '')}</span>
+            </span>
+            ${tag}
+            <button type="button" class="icon-btn" aria-label="刪除" onclick="deleteRecord(${i})">${TRASH_ICON}</button>
         `;
-        tbody.appendChild(tr);
-    });
+        list.appendChild(li);
+    }
 
     // 更新統計數字
     document.getElementById('total-count').innerText = totalCount;
@@ -183,10 +205,11 @@ function renderGachaTable() {
     document.getElementById('r-count').innerText = rCount;
 
     // 計算各稀有度獲取率
-    const formatRate = (count) => totalCount > 0 ? (count / totalCount * 100).toFixed(2) + '%' : '0.00%';
-    document.getElementById('ssr-rate').innerText = formatRate(ssrCount);
-    document.getElementById('sr-rate').innerText = formatRate(srCount);
-    document.getElementById('r-rate').innerText = formatRate(rCount);
+    const rate = (count) => totalCount > 0 ? count / totalCount * 100 : 0;
+    [['ssr', ssrCount], ['sr', srCount], ['r', rCount]].forEach(([key, count]) => {
+        document.getElementById(`${key}-rate`).innerText = rate(count).toFixed(2) + '%';
+        document.getElementById(`${key}-bar`).style.width = rate(count) + '%';
+    });
 
     // 計算保底倒數
     // 30抽保底1金 -> 距離保底 = 30 - 已經抽的次數 (如果 > 30, 代表超過保底, 防呆設最小為0)
@@ -195,27 +218,31 @@ function renderGachaTable() {
     let pityCore = Math.max(0, 5 - nonCoreSSRCount);
 
     // 剩 1 抽代表本次抽卡即觸發金將保底
-    const ssrLine = document.getElementById('pity-ssr-line');
-    if (pitySSR <= 1) {
-        ssrLine.innerHTML = '🎯 <span class="pity-guaranteed">本次必出金</span>';
-    } else {
-        ssrLine.innerHTML = `🎯 距離下次必出 <b>金將</b>：還需 <span id="pity-ssr" class="highlight" style="font-size: 22px;">${pitySSR}</span> 抽`;
-    }
+    const ssrGuaranteed = pitySSR <= 1;
+    document.getElementById('pity-ssr-row').classList.toggle('is-guaranteed', ssrGuaranteed);
+    document.getElementById('pity-ssr-text').innerHTML = ssrGuaranteed
+        ? '本次必出金'
+        : `還需 <b id="pity-ssr">${pitySSR}</b> 抽`;
+    const nextPull = Math.min(30, pullsSinceSSR + 1);
+    document.getElementById('pity-ssr-bar').style.width = (nextPull / 30 * 100) + '%';
+    document.getElementById('pity-ssr-foot').innerText = `下一抽為第 ${nextPull} / 30 抽`;
 
     // 已連續 5 次非核心，本次出的金將必為核心
-    const coreLine = document.getElementById('pity-core-line');
-    if (pityCore === 0) {
-        coreLine.innerHTML = '✨ <span class="pity-guaranteed" style="color: red;">本次必出核心</span>';
-    } else {
-        coreLine.innerHTML = `✨ 距離必出 <b>核心金將</b>：再出 <span id="pity-core" style="color: red; font-weight: 900; font-size: 22px; text-decoration: underline;">${pityCore}</span> 次非核心`;
-    }
+    const coreGuaranteed = pityCore === 0;
+    document.getElementById('pity-core-row').classList.toggle('is-guaranteed', coreGuaranteed);
+    document.getElementById('pity-core-text').innerHTML = coreGuaranteed
+        ? '本次必出核心'
+        : `再出 <b id="pity-core">${pityCore}</b> 次非核心`;
+    const nonCoreShown = Math.min(5, nonCoreSSRCount);
+    document.getElementById('pity-core-bar').style.width = (nonCoreShown / 5 * 100) + '%';
+    document.getElementById('pity-core-foot').innerText = `連續非核心 ${nonCoreShown} / 5`;
 }
 
 // 新增紀錄
 document.getElementById('gacha-form').addEventListener('submit', function(e) {
     e.preventDefault();
     
-    const rarity = document.getElementById('rarity').value;
+    const rarity = getSelectedRarity();
     let name = document.getElementById('heroName').value.trim();
     const date = document.getElementById('gachaDate').value;
     const isCore = document.getElementById('isCore').checked;
@@ -272,7 +299,9 @@ window.clearGachaHistory = function() {
 
 // 頁面載入時初始化表格與 UI
 document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById('rarity').addEventListener('change', handleRarityChange);
+    document.querySelectorAll('input[name="rarity"]').forEach((radio) => {
+        radio.addEventListener('change', handleRarityChange);
+    });
     document.getElementById('heroName').addEventListener('input', handleHeroNameInput);
     handleRarityChange(); // 初始化 UI 狀態
     initCoreHeroes();

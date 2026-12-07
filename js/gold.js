@@ -7,41 +7,38 @@ function loadSavedGold() {
     if (savedData) {
         const data = JSON.parse(savedData);
         const displayDiv = document.getElementById('savedGoldResult');
-        displayDiv.style.display = 'block';
-        displayDiv.innerHTML = `💾 上次計算紀錄 (${data.date}): 總計 <strong class="highlight">${data.total}</strong> 金銖`;
+        displayDiv.style.display = '';
+        displayDiv.innerHTML = `
+            <span>💾</span>
+            <span>上次計算：總計 <b>${Number(data.total).toLocaleString('zh-TW')}</b> 金銖
+                <span class="saved-banner-date">${data.date}</span>
+            </span>`;
     }
 }
 
 function addEventInput() {
     const eventList = document.getElementById('eventList');
-    
+
     const eventDiv = document.createElement('div');
-    eventDiv.style.display = 'flex';
-    eventDiv.style.gap = '10px';
-    eventDiv.style.marginBottom = '10px';
     eventDiv.className = 'event-input-row';
 
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
     nameInput.placeholder = '活動名稱';
     nameInput.className = 'event-name';
-    nameInput.style.flex = '1';
 
     const goldInput = document.createElement('input');
     goldInput.type = 'number';
-    goldInput.placeholder = '金銖數量';
+    goldInput.placeholder = '金銖';
     goldInput.className = 'event-gold';
     goldInput.min = '0';
-    goldInput.style.flex = '1';
+    goldInput.inputMode = 'numeric';
 
     const removeBtn = document.createElement('button');
-    removeBtn.innerText = 'X';
-    removeBtn.style.backgroundColor = '#cc0000';
-    removeBtn.style.color = 'white';
-    removeBtn.style.border = 'none';
-    removeBtn.style.padding = '0 15px';
-    removeBtn.style.cursor = 'pointer';
-    removeBtn.style.borderRadius = '5px';
+    removeBtn.type = 'button';
+    removeBtn.className = 'icon-btn';
+    removeBtn.setAttribute('aria-label', '移除活動');
+    removeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     removeBtn.onclick = function() {
         eventList.removeChild(eventDiv);
     };
@@ -51,6 +48,7 @@ function addEventInput() {
     eventDiv.appendChild(removeBtn);
 
     eventList.appendChild(eventDiv);
+    nameInput.focus();
 }
 
 function calculateGold() {
@@ -69,7 +67,8 @@ function calculateGold() {
     const resultBox = document.getElementById('goldResultBox');
     const display = document.getElementById('totalGoldDisplay');
     resultBox.style.display = 'block';
-    display.innerText = total;
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    display.innerText = total.toLocaleString('zh-TW');
 
     // 儲存到 localStorage
     const now = new Date();
